@@ -1,0 +1,370 @@
+:root {
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  color: #f8f0dd;
+  color-scheme: dark;
+  --ink: #182f36;
+  --paper: #f0e4c8;
+  --gold: #ebc982;
+  --teal: #93f1db;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #174c62; }
+[hidden] { display: none !important; }
+#game-canvas, #ui-root, .hud, .world-labels { position: absolute; inset: 0; }
+#game-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+#ui-root, .hud, .world-labels { pointer-events: none; }
+button { font: inherit; cursor: pointer; pointer-events: auto; }
+button:focus-visible { outline: 2px solid #fff1b9; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: default; }
+
+.topline {
+  position: absolute;
+  inset: 19px 22px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+
+.watch {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  min-width: 144px;
+  padding: 5px 17px 5px 5px;
+  background: linear-gradient(110deg, #142e38, #233c39);
+  border: 1px solid #d0a969;
+  border-radius: 35px 24px 24px 35px;
+  box-shadow: 0 5px 19px #10242e60;
+}
+
+.dial {
+  position: relative;
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #edc786;
+  color: #f4d69e;
+  font-weight: bold;
+}
+
+.dial::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border-top: 2px solid #fff5d7;
+  transform: rotate(var(--hand, 0deg));
+}
+
+#cash { font: bold 23px/.95 Georgia, serif; }
+.reputation { margin-top: 5px; color: var(--gold); font-size: 11px; letter-spacing: 2px; }
+.tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.tools button {
+  border: 1px solid #e9ca8b8c;
+  color: #fff4db;
+  background: #16323de8;
+  padding: 7px 11px;
+  min-height: 38px;
+  border-radius: 22px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: inset 0 2px #ffffff28, 0 3px #123245aa;
+}
+.tools button:hover, .tools button[aria-expanded="true"] { background: #2c5360; }
+.tools .blueprint { background: #e7c27e; color: #193640; font-weight: bold; }
+.tools .blueprint:hover, .tools .blueprint[aria-expanded="true"] { background: #ffe1a1; }
+
+.radio {
+  position: absolute;
+  top: 96px;
+  left: 22px;
+  width: min(220px, 35vw);
+  max-height: calc(100% - 225px);
+  overflow: auto;
+  pointer-events: auto;
+}
+.radio h2 {
+  margin: 0 0 8px;
+  color: #fff1d5;
+  font: bold 17px Georgia, serif;
+  text-shadow: 0 2px 5px #11262e, 0 1px 3px #11262e;
+}
+#call-count { margin-left: 4px; color: #f9d78f; font: bold 12px "Trebuchet MS", sans-serif; }
+.standby { font-size: 12px; margin: 4px 0 0; color: #faf1dc; text-shadow: 0 2px 4px #0e2834, 0 1px 2px #0e2834; }
+.ticket {
+  position: relative;
+  background: linear-gradient(#fff4d9, #ffeabd);
+  border-radius: 8px 23px 23px 16px;
+  color: var(--ink);
+  border-left: 5px solid #eab564;
+  box-shadow: 1px 5px 10px #10232b55;
+  margin: 0 4px 8px 0;
+  padding: 12px 12px 9px;
+}
+.ticket-heading, .ticket-actions { display: flex; align-items: center; gap: 6px; }
+.ticket-heading { justify-content: space-between; gap: 4px; }
+.ticket-heading strong { font-family: Georgia, serif; font-size: 14px; }
+.ticket-heading span { white-space: nowrap; color: #345448; font-size: 12px; font-weight: bold; }
+.manifest { font-size: 12px; margin: 6px 0 9px; }
+.patience { height: 6px; border-radius: 8px; overflow: hidden; background: #695d392f; }
+.patience span { display: block; height: 100%; background: #349583; }
+.ticket.urgent { border-color: #9b3d2a; }
+.ticket.urgent .patience span { background: #a0472b; }
+.ticket-actions { margin-top: 8px; }
+.ticket-actions button { border: 0; border-bottom: 1px solid #63766788; background: none; color: #254a3f; padding: 3px 1px 2px; font-size: 12px; font-weight: bold; }
+.ticket-actions button:hover { color: #101d20; border-color: currentColor; }
+.ticket-actions button:focus-visible, .upgrade button:focus-visible { outline-color: #173f53; }
+.ticket-actions [data-action="reject"] { padding-inline: 5px; color: #925139; font-size: 15px; }
+.ticket-actions output { margin-left: auto; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.berth-label, .popup { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; }
+.berth-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 13px;
+  border: 1px solid #d5bf83b8;
+  border-radius: 17px;
+  box-shadow: 0 1px 6px #0c27375c;
+  color: #fff4d9;
+  font-size: 13px;
+  background: #123849f5;
+}
+.berth-label small { font-size: 9px; opacity: .9; }
+.berth-label[data-state="busy"] { border-color: #f5c879; }
+.berth-label[data-state="locked"] { color: #e4e0ce; background: #354349e8; border-style: dashed; }
+.berth-label:hover, .berth-label.destination { background: #124c45; border-color: var(--teal); }
+.popup { color: var(--teal); font: bold 21px Georgia, serif; text-shadow: 0 2px 4px #13333d; }
+
+.command {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(710px, calc(100vw - 22px));
+  text-align: center;
+}
+.prompt {
+  display: table;
+  min-height: 30px;
+  margin: 0 auto 7px;
+  padding: 9px 17px;
+  color: #fff4dc;
+  font-size: 13px;
+  background: #132e38e8;
+  border-radius: 20px;
+  font-weight: 700;
+}
+.prompt:empty { visibility: hidden; }
+.prompt.warning { color: #ffe29e; border-color: #f8bd58; }
+.fleet {
+  display: inline-flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.unit {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 68px;
+  padding: 1px 6px 6px;
+  border: 2px solid #eac587;
+  border-radius: 38px 38px 17px 17px;
+  background: linear-gradient(#fff6d7 0%, #f5d398 100%);
+  color: #143a46;
+  box-shadow: inset 0 3px #fff9e8, 0 4px #775633, 0 7px 9px #0c304e66;
+  transition: transform .16s ease;
+}
+.portrait {
+  width: 48px;
+  height: 44px;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 2px 1px #16344860);
+}
+.unit small { font-size: 11px; font-weight: bold; white-space: nowrap; }
+.unit.busy::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 4px;
+  right: 4px;
+  border-radius: 50%;
+  background: #ed8946;
+  border: 2px solid #fff0c8;
+}
+.unit:hover, .unit[aria-pressed="true"] { transform: translateY(-6px); }
+.unit[aria-pressed="true"] { background: #8df7df; border-color: white; }
+.record { margin-top: 7px; color: #fff4dc; font-size: 10px; letter-spacing: .04em; text-shadow: 0 1px 4px #102f39, 0 1px 3px #102f39; }
+
+.upgrades {
+  pointer-events: auto;
+  position: absolute;
+  right: 22px;
+  top: 85px;
+  width: min(375px, 55vw);
+  max-height: calc(100% - 224px);
+  overflow: auto;
+  padding: 15px;
+  color: var(--ink);
+  border-radius: 28px 12px 28px 28px;
+  background: #fff0ce;
+  border: 1px solid #ad8652;
+  box-shadow: 0 12px 20px #15242d70;
+}
+.upgrades h2 { margin: 0 0 7px; font: bold 22px Georgia, serif; }
+.upgrade { border-top: 1px solid #695d3944; display: flex; justify-content: space-between; align-items: center; gap: 7px; padding: 8px 0; }
+.upgrade strong { font-size: 12px; }
+.upgrade p { font-size: 11px; margin: 3px 0 0; line-height: 1.25; }
+.upgrade button { white-space: nowrap; border: 0; background: #23483f; color: #fff2cf; padding: 8px 11px; border-radius: 18px; font-size: 11px; }
+.upgrade button:hover:not(:disabled) { background: #376c54; }
+
+.screen { position: absolute; inset: 0; display: grid; align-items: center; pointer-events: auto; }
+.title-screen { justify-items: start; background: linear-gradient(90deg, #102c3be8, #102c3ba3 29%, #102c3b12 74%); }
+.title-card {
+  width: min(430px, 90vw);
+  margin-inline: clamp(22px, 7.7vw, 124px);
+  padding: 34px 0;
+  text-shadow: 0 3px 14px #0825339c;
+}
+.compass {
+  display: block;
+  width: 98px;
+  height: 87px;
+  background: var(--tugboat) center / contain no-repeat;
+  filter: drop-shadow(0 5px 0 #112b3d) drop-shadow(1px 0 1px #fff3d1);
+  transform: rotate(-9deg);
+}
+.kicker { margin: 19px 0 0; color: #f3ce8c; text-transform: uppercase; letter-spacing: .19em; font-weight: bold; font-size: 11px; }
+.title-card h1 { font: 900 clamp(76px, 9vw, 138px)/.92 "Trebuchet MS", sans-serif; text-shadow: 0 6px #1b4650, 0 10px 22px #092937a6; letter-spacing: -.075em; margin: 6px 0 22px; color: #fff1d6; }
+.intro { color: #fff6e3; font-size: 16px; line-height: 1.5; max-width: 280px; margin: 0 0 22px; }
+.primary { color: #18353b; padding: 14px 24px; border-radius: 28px; background: #efcc8a; border: 1px solid #fff0c2; font-weight: bold; box-shadow: inset 0 3px #ffeba7, 0 5px #b4763e, 0 9px 16px #1027355e; }
+.primary:hover:not(:disabled) { background: #ffdfa1; }
+.controls-copy { display: flex; flex-wrap: wrap; gap: 7px 15px; color: #f8eacd; font-size: 11px; margin: 21px 0 0; }
+.pause-screen { justify-items: center; background: #102c3ba8; }
+.pause-screen .title-card { margin: 0; width: auto; padding: 30px; border-radius: 30px; border-block: 1px solid #dcb97c; background: #122d37; }
+.pause-screen h2 { font: normal 27px Georgia, serif; margin: 0 0 18px; }
+.text-button { display: inline-block; color: #f3e3c3; background: none; border: 0; text-decoration: underline; margin-left: 10px; padding: 6px 4px; }
+
+@media (max-width: 620px) {
+  .topline { inset: 8px 8px auto; align-items: flex-start; }
+  .watch { min-width: 103px; padding-right: 9px; gap: 6px; }
+  .dial { width: 31px; height: 31px; }
+  #cash { font-size: 17px; }
+  .tools { max-width: 200px; gap: 3px; }
+  .tools button { min-height: 28px; font-size: 10px; padding: 4px 6px; }
+  .radio { left: 8px; top: 77px; width: min(172px, 40vw); max-height: calc(100% - 245px); }
+  .ticket { padding: 6px 5px; }
+  .ticket-heading { flex-wrap: wrap; }
+  .ticket-heading strong { font-size: 12px; }
+  .upgrades { top: 77px; right: 8px; width: min(360px, 85vw); }
+  .unit { min-width: 49px; padding-inline: 3px; }
+  .unit small { font-size: 9px; }
+}
+
+.ship-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #133441;
+  color: #fff3d3;
+  font-weight: bold;
+  font-size: 12px;
+  border: 1px solid #ffe3a2;
+  white-space: nowrap;
+}
+.ship-tag::after, .berth-label.destination::before, .unit.suggested::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 6px);
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: #8bffe8;
+}
+
+.berth-label.destination::before, .unit.suggested::before { top: -12px; }
+.unit.suggested, .ship-tag.suggested, .berth-label.destination {
+  border-color: #92ffdf;
+  background: #125849;
+  outline: 2px solid #92ffdf;
+  box-shadow: 0 0 0 5px #102c3a85;
+}
+.ticket-actions button.suggested { background: #105449; color: white; padding: 6px 11px; border-radius: 15px; }
+.unit.suggested { transform: translateY(-5px); background: #a6ffe7; }
+.berth-label.request:not(.destination) { background: #ffdf96; color: #173441; border-color: #573c19; }
+.berth-label small { font-size: 11px; }
+
+.prompt { margin-bottom: 15px; }
+@media (max-width: 620px) {
+  .berth-label { padding: 4px; }
+  .berth-label small, .unit small { font-size: 9px; }
+  .unit { padding: 3px; min-width: 43px; }
+  .portrait { width: 34px; height: 31px; }
+  .ship-tag { font-size: 10px; }
+}
+
+.ticket-actions button { border: none; border-radius: 16px; padding: 5px 9px; background: #e3d09e; }
+.ticket-actions [data-action="reject"] { width: 28px; background: #eed3ac; }
+.ticket-actions button.suggested:hover { color: white; background: #14685a; }
+.berth-label.working { border-color: #f4d297; }
+.berth-label[data-state="locked"] { opacity: .78; }
+.berth-label.destination { z-index: 1; }
+@media (max-width: 850px), (max-height: 600px) {
+  .portrait { width: 32px; height: 30px; }
+  .fleet { gap: 4px; }
+  .unit { min-width: 42px; padding-inline: 4px; }
+  .command { bottom: 8px; }
+  .prompt { padding: 6px 12px; font-size: 12px; }
+  .title-card { padding: 8px 0; }
+}
+
+.ticket.special { background: linear-gradient(#dbfff4, #a9e5df); border-color: #1f9b94; }
+.manifest div { margin-top: 3px; font-weight: bold; color: #006450; }
+.handbook { margin-top: 18px; max-width: 340px; color: #fff4d9; font-size: 14px; }
+.handbook summary { cursor: pointer; font-weight: bold; }
+.handbook ol { background: #112f3cec; border-radius: 16px; padding: 12px 16px 12px 30px; line-height: 1.45; max-height: 22vh; overflow: auto; }
+.handbook li + li { margin-top: 6px; }
+.port-stats { font-size: 13px; color: #105c59; margin: 4px 0 12px; }
+.title-screen { overflow: auto; }
+.trade {
+  position: absolute; top: 90px; right: 22px; width: 218px;
+  pointer-events: auto; padding: 13px 14px 10px;
+  background: linear-gradient(140deg,#16333eea,#193d43f7);
+  border: 1px solid #e2be7e; border-radius: 22px 10px 22px 22px;
+  box-shadow: 0 6px 15px #0b26384d; font-size: 12px;
+}
+.trade-heading, .trade-actions, .zones, #stock-bar { display:flex; align-items:center; gap:5px; }
+.trade-heading { justify-content:space-between; font:bold 17px Georgia,serif; color:var(--paper); }
+#stock { font: bold 15px "Trebuchet MS", sans-serif; color:var(--gold); }
+#stock-bar { margin-top: 8px; gap:3px; }
+#stock-bar i { flex:1; height:9px; border-radius:3px; background:#ffffff25; }
+#stock-bar .ready { background:#7ce6c8; }
+#stock-bar .reserved { background:repeating-linear-gradient(115deg,#ffb45e 0 3px,#ffda88 3px 6px); }
+#shipment { font-size:11px; margin:7px 0 10px; }
+.trade button { border:none; background:#31575d; color:#fff3d9; border-radius:14px; font-size:12px; padding:7px 4px; font-weight:700; flex:1; }
+.trade button:hover:not(:disabled) { filter:brightness(1.22); }
+.trade button[aria-pressed=true] { background:#a2ecd4; color:#144344; }
+#charter { background:#ffdc93; color:var(--ink); }
+.zones { margin-top:8px; padding-top:7px; border-top:1px solid #fbe6b628; }
+.zones button { font-size:11px; }
+.ticket.export { background:linear-gradient(#fff3dc,#ffc9a4); border-color:#ec865d; }
+.command { width:min(1320px, calc(100vw - 20px)); }
+.fleet:has(.unit:nth-child(11)) { gap:5px; }
+.fleet:has(.unit:nth-child(11)) .unit { min-width:54px; padding-inline:4px; }
+.fleet:has(.unit:nth-child(11)) .unit small { font-size:10px; }
+.fleet:has(.unit:nth-child(11)) .portrait { width:40px; height:36px; }
+@media(max-width:850px), (max-height:600px) {
+  .trade { right:8px; top:77px; width:min(178px,46vw); padding:8px; }
+  .trade button { font-size:10px; padding:5px 2px; }
+  .trade-heading { font-size:14px; }
+  #shipment { font-size:10px; margin:5px 0; }
+  .fleet { max-width:100%; overflow-x:auto; flex-wrap:nowrap; justify-content:start; pointer-events:auto; padding:15px 6px 6px; scrollbar-width:thin; }
+  .prompt { margin-bottom:0; }
+}
